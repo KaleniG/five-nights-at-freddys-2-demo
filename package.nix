@@ -11,6 +11,7 @@
 , gnugrep
 , gnused
 , libx11
+, libxrandr
 , libnotify
 , p7zip
 , util-linux
@@ -37,15 +38,16 @@ stdenv.mkDerivation {
 
   src = lib.fileset.toSource {
     root = ./.;
-    fileset = lib.fileset.unions [ ./five-nights-at-freddys-2-demo ./icon.png ./bars.c ];
+    fileset = lib.fileset.unions [ ./five-nights-at-freddys-2-demo ./icon.png ./bars.c ./cover.c ];
   };
 
   nativeBuildInputs = [ makeWrapper copyDesktopItems ];
-  buildInputs = [ libx11 ];
+  buildInputs = [ libx11 libxrandr ];
   dontConfigure = true;
   buildPhase = ''
     runHook preBuild
     $CC -O2 -Wall -Wextra -o bars bars.c -lX11
+    $CC -O2 -Wall -Wextra -o cover cover.c -lX11 -lXrandr
     runHook postBuild
   '';
 
@@ -66,11 +68,12 @@ stdenv.mkDerivation {
     install -Dm755 five-nights-at-freddys-2-demo $out/bin/five-nights-at-freddys-2-demo
     install -Dm644 icon.png $out/share/icons/hicolor/256x256/apps/five-nights-at-freddys-2-demo.png
     install -Dm755 bars $out/libexec/five-nights-at-freddys-2-demo/bars
+    install -Dm755 cover $out/libexec/five-nights-at-freddys-2-demo/cover
     runHook postInstall
   '';
 
   postFixup = ''
-    wrapProgram $out/bin/five-nights-at-freddys-2-demo ${lib.escapeShellArgs wrapperArgs} --set FIVENIGHTSATFREDDYS2DEMO_BARS $out/libexec/five-nights-at-freddys-2-demo/bars
+    wrapProgram $out/bin/five-nights-at-freddys-2-demo ${lib.escapeShellArgs wrapperArgs} --set FIVENIGHTSATFREDDYS2DEMO_BARS $out/libexec/five-nights-at-freddys-2-demo/bars --set FIVENIGHTSATFREDDYS2DEMO_COVER $out/libexec/five-nights-at-freddys-2-demo/cover
   '';
 
   meta = {
